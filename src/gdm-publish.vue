@@ -2,7 +2,7 @@
   {
     "fr": {
       "event_date":"Dates de l'évènement",
-      "event_date_label": "Précisez si possible la date ou l'intervalle temporel de l'évènement que vous étudiez (séisme, glissement de terrain....)",
+      "event_date_label": "Précisez si possible la date ou l'intervalle temporel de l'évènement que vous étudiez (séisme, glissement de terrain....).",
       "generated_title": "Titre généré",
       "keywords": "Mots-clés",
       "main_title": "Titre principal",
@@ -87,7 +87,20 @@
      </template>
      </div>
      <h2>{{ $t('event_date') }}</h2>
-     <div style="margin-left:10px;">{{ $t('event_date_label') }}
+     <div style="margin-left:10px;">
+        {{$t('event_date_label')}}
+        <template v-if="lang === 'fr'">
+        <div style="display:flex;font-style:italic;">
+          <div style="margin: 0 10px 0 0;">Par exemple, pour un séisme <ul style="margin-top:0;"><li>De: 2026-11-26</li><li>Au: 2026-11-26</li></ul></div>
+          <div style="margin: 0 10px 0 0px;">Pour une crise volcanique <ul style="margin-top:0;"><li>De: 2025-08-01</li><li>Au: 2025-10-25</li></ul></div>
+        </div>
+        </template>
+        <template v-else>
+          <div style="display:flex;font-style:italic;">
+          <div style="margin: 0 10px 0 0;">For example, in the case of an earthquake <ul style="margin-top:0;"><li>From: 2026-11-26</li><li>To: 2026-11-26</li></ul></div>
+          <div style="margin: 0 10px 0 0px;">For a volcanic crisis <ul style="margin-top:0;"><li>From: 2025-08-01</li><li>To: 2025-10-25</li></ul></div>
+        </div>
+        </template>
       <div style="margin-left:30px;;max-width:300px;">
           <formater-temporal-search :lang="locale" color="#8B0000" :default-from="post.temporal.start"
           :default-to="post.temporal.end"
@@ -97,8 +110,15 @@
 
      <h2>{{$t('main_title')}}</h2> 
      <div style="margin-bottom:5px;margin-left:10px;">
-     Le titre doit être de la forme <em>[Processus]_[location]_[time]_[ts]</em>.<br />
-     Exemples: Earthquake_Wushi_2024-jan-22,   Volcano_Merapi_2022-dec, Landslide_Maca_2019
+      <template v-if="lang === 'fr'">
+     Le titre doit être de la forme <em>[Processus]_[location]_[time]_[ts]</em> où ts signifie qu'il existe une série temporelle.<br />
+     Exemples: Earthquake_Wushi_2024-jan-22,  Eruption_Merapi_2022-dec, Landslide_Maca_2019<br/>
+     Pour un traitement sur une cible du SNO ISDeform, indiquer &laquo;Target&raquo; pour [process] et le nom de la cible pour la localisation, par exemple: Target_La-Clapiere_2019-jun_ts
+     </template>
+     <template v-else>
+      The title must be in the form <em>[Processus]_[location]_[time]_[ts]</em> where ts signifies that a time series exists.<br />
+      For processing a target within the SNO ISDeform network, specify &laquo;Target&raquo; for [process] and the name of the target for the location—for example: Target_La-Clapiere_2019-jun_ts
+     </template>
      </div>
      <template v-if="back">
        <div style="margin-left:10px;">Titre: <input type="text" v-model="post.title" style="width:400px;"/></div>
@@ -107,14 +127,24 @@
      <div style="margin-left:10px;">
          <div style="margin:15px 0;">
          <input type="text" v-model="post.foi" list="list-foi" placeholder="Processus" required/><datalist id="list-foi">
-            <option value="Volcano"></option>
+            <option value="Eruption"></option>
             <option value="Earthquake"></option>
             <option value="Landslide"></option>
             <option value="Post-seismic"></option>
             <option value="Subsidence"></option>
+            <option value="Target"></option>
             <option value="Fire"></option>
             <option value="Flooding"></option>
-         </datalist>_<input type="text" v-model="post.location" required placeholder="location" />_{{ temporal }}<template v-if="hasSerie">_ts</template>
+         </datalist>_<template v-if="post.foi === 'Target'"><select model="post.location">
+            <option value="Harmaliere">Harmaliere</option>
+            <option value="La-Clapiere">La-Clapiere</option>
+            <option value="La-Valette">La-Valette</option>
+            <option value="Sechilienne">Sechilienne</option>
+            <option value="Piton-de-la-Fournaise">Piton-de-la-Fournaise</option>
+            <option value="Merapi">Merapi</option>
+            <option value="France-metropolitaine">France-metropolitaine</option>
+         </select></template>
+         <template v-else><input type="text" v-model="post.location" required placeholder="location" /></template>_{{ temporal }}<template v-if="hasSerie">_ts</template>
          </div>
      </div>
      <div style="margin-left:10px;">{{ $t('generated_title') }}: <b>{{ title }}</b></div>
@@ -128,6 +158,12 @@
          Pour les <a href="https://www.isdeform.fr/acces-aux-collections/">cibles ISDeform</a>:  indiquez la complémentarité avec les données FAST-SAR.
       </template>
       <template v-else></template>
+    </div>
+    <div> exemple 1 : Interférogrammes sur la période 2024-01-01 au 2024-02-18 couvrant le séisme de magnitude 7,0 survenu à Wushi en Chine le 22 janvier 2024.  
+    révèlant la rupture d’un chevauchement profond situé au piedmont sud du Tienshan. Ces données mettent également en évidence des glissements de surface peu profonds, associés à une réplique, ainsi que de l’afterslip sur une faille antithétique. Par ailleurs, des déplacements liés à des plis de faille sont observés en avant du chevauchement, dans le bassin de Wushi.
+    </div>
+    <div>
+    Exemple 2 : Interférogramme cosismique Sentinel-1 en orbite descendante sur la période 2023-06-09 au 2023-06-21 couvrant le séisme de magnitude Mw4,9 survenu à La Laigne dans l'Ouest de la France le 16 juin 2023. Aucun déplacement co-sismique n'est visible, le signal est dominé par les effets atmosphériques.
     </div>
      <div style="margin-left:10px;">
         <div><span class="lang-label">EN: </span><textarea v-model="post.purpose.en" style="vertical-align: top;"></textarea></div> 
