@@ -113,11 +113,11 @@
       <template v-if="lang === 'fr'">
      Le titre doit être de la forme <em>[Processus]_[location]_[time]_[ts]</em> où ts signifie qu'il existe une série temporelle.<br />
      Exemples: Earthquake_Wushi_2024-jan-22,  Eruption_Merapi_2022-dec, Landslide_Maca_2019<br/>
-     Pour un traitement sur une cible du SNO ISDeform, indiquer &laquo;Target&raquo; pour [process] et le nom de la cible pour la localisation, par exemple: Target_La-Clapiere_2019-jun_ts
+     Pour un traitement sur une cible du SNO ISDeform, indiquer &laquo;Target&raquo; pour [process] et le nom de la cible pour [location] par exemple: Target_La-Clapiere_2019-jun_ts
      </template>
      <template v-else>
       The title must be in the form <em>[Processus]_[location]_[time]_[ts]</em> where ts signifies that a time series exists.<br />
-      For processing a target within the SNO ISDeform network, specify &laquo;Target&raquo; for [process] and the name of the target for the location—for example: Target_La-Clapiere_2019-jun_ts
+      For processing a target within the SNO ISDeform network, specify &laquo;Target&raquo; for [process] and the name of the target for the [location]—for example: Target_La-Clapiere_2019-jun_ts
      </template>
      </div>
      <template v-if="back">
@@ -159,17 +159,21 @@
       </template>
       <template v-else></template>
     </div>
-    <div> exemple 1 : Interférogrammes sur la période 2024-01-01 au 2024-02-18 couvrant le séisme de magnitude 7,0 survenu à Wushi en Chine le 22 janvier 2024.  
+   
+    <div style="margin-left:10px;">
+      <div><span class="lang-label">EN: </span><textarea v-model="post.purpose.en" style="vertical-align: top;"></textarea></div> 
+    
+      <div><span class="lang-label">FR: </span><textarea v-model="post.purpose.fr" style="vertical-align: top;"></textarea></div> 
+    </div>
+    <div style="margin-left:10px;margin-top:10px;font-size:0.8rem;"><span class="lang-label">Ex 1 :</span><div class="example"> Interférogrammes sur la période 2024-01-01 au 2024-02-18 couvrant le séisme de magnitude 7,0 survenu à Wushi en Chine le 22 janvier 2024.  
     révèlant la rupture d’un chevauchement profond situé au piedmont sud du Tienshan. Ces données mettent également en évidence des glissements de surface peu profonds, associés à une réplique, ainsi que de l’afterslip sur une faille antithétique. Par ailleurs, des déplacements liés à des plis de faille sont observés en avant du chevauchement, dans le bassin de Wushi.
+      </div> 
     </div>
-    <div>
-    Exemple 2 : Interférogramme cosismique Sentinel-1 en orbite descendante sur la période 2023-06-09 au 2023-06-21 couvrant le séisme de magnitude Mw4,9 survenu à La Laigne dans l'Ouest de la France le 16 juin 2023. Aucun déplacement co-sismique n'est visible, le signal est dominé par les effets atmosphériques.
-    </div>
-     <div style="margin-left:10px;">
-        <div><span class="lang-label">EN: </span><textarea v-model="post.purpose.en" style="vertical-align: top;"></textarea></div> 
-     
-        <div><span class="lang-label">FR: </span><textarea v-model="post.purpose.fr" style="vertical-align: top;"></textarea></div> 
+    <div style="margin-left:10px;margin-top:1px;font-size:0.8rem;">
+      <span class="lang-label">Ex2 :</span><div class="example">
+       Interférogramme cosismique Sentinel-1 en orbite descendante sur la période 2023-06-09 au 2023-06-21 couvrant le séisme de magnitude Mw4,9 survenu à La Laigne dans l'Ouest de la France le 16 juin 2023. Aucun déplacement co-sismique n'est visible, le signal est dominé par les effets atmosphériques.
       </div>
+    </div>
       <h2>{{$t('keywords')}}</h2>
        <em>
         <template v-if="locale === 'fr'">Il est important de compléter au mieux les mots-clés. Ils sont utilisés pour l'indexation des fiches de métadonnées et favorisent la visibilité de vos données.<br />
@@ -709,6 +713,18 @@ export default {
 }
 </script>
 <style>
+div.example {
+  color:#333;
+  background:#f3f3f3;
+  padding:0 5px;
+  border:1px solid grey;
+  border-radius:5px;
+  width:calc(100% - 50px);
+  max-width:700px;
+  display:inline-block;
+  vertical-align:top;
+  font-size:0.8rem;
+}
 div.user-message {
   border:1px solid #888;
   max-width:700px;
