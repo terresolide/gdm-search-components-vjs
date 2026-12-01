@@ -102,9 +102,9 @@
         </div>
         </template>
       <div style="margin-left:30px;;max-width:300px;">
-          <formater-temporal-search :lang="locale" color="#8B0000" :default-from="post.temporal.start"
-          :default-to="post.temporal.end"
-        :format="format" daymin="2015-01-01" @change="dateChange"></formater-temporal-search></div>
+        {{ post.temporal }}
+          <temporal-search :lang="locale" color="#8B0000" v-model="post.temporal"
+        :format="format" daymin="2015-01-01" @input="dateChange"></temporal-search></div>
       </div>
       <div style="margin-left:10px;"><em>{{$t('temp_information', {start: str2date(process.tempStart), end:str2date(process.tempEnd)}) }}</em></div>
 
@@ -153,17 +153,14 @@
      <div style="margin-left:10px;margin-bottom:10px;font-style:italic;">
       <template v-if="locale==='fr'">
         De préférence en anglais. Pas plus de 600 caractères.<br />
-
-        Indiquez l’objectif du traitement, et les points intéressants qui en ressortent.<br />
-         Pour les <a href="https://www.isdeform.fr/acces-aux-collections/">cibles ISDeform</a>:  indiquez la complémentarité avec les données FAST-SAR.
+        Indiquez l’objectif du traitement, et les points intéressants qui en ressortent comme dans les exemples ci-dessous.<br />
+        Pour les <a href="https://www.isdeform.fr/acces-aux-collections/">cibles ISDeform</a>:  indiquez la complémentarité avec les données FAST-SAR.
       </template>
-      <template v-else></template>
-    </div>
-   
-    <div style="margin-left:10px;">
-      <div><span class="lang-label">EN: </span><textarea v-model="post.purpose.en" style="vertical-align: top;"></textarea></div> 
-    
-      <div><span class="lang-label">FR: </span><textarea v-model="post.purpose.fr" style="vertical-align: top;"></textarea></div> 
+      <template v-else>
+        Preferably in English. No more than 600 characters.<br />
+        State the objective of the processing, along with any notable findings, as shown in the examples below.<br />
+        For <a href="https://www.isdeform.fr/acces-aux-collections/">ISDeform targets</a>: indicate how this complements FAST-SAR data.
+      </template>
     </div>
     <div style="margin-left:10px;margin-top:10px;font-size:0.8rem;"><span class="lang-label">Ex 1 :</span><div class="example"> Interférogrammes sur la période 2024-01-01 au 2024-02-18 couvrant le séisme de magnitude 7,0 survenu à Wushi en Chine le 22 janvier 2024.  
     révèlant la rupture d’un chevauchement profond situé au piedmont sud du Tienshan. Ces données mettent également en évidence des glissements de surface peu profonds, associés à une réplique, ainsi que de l’afterslip sur une faille antithétique. Par ailleurs, des déplacements liés à des plis de faille sont observés en avant du chevauchement, dans le bassin de Wushi.
@@ -174,6 +171,12 @@
        Interférogramme cosismique Sentinel-1 en orbite descendante sur la période 2023-06-09 au 2023-06-21 couvrant le séisme de magnitude Mw4,9 survenu à La Laigne dans l'Ouest de la France le 16 juin 2023. Aucun déplacement co-sismique n'est visible, le signal est dominé par les effets atmosphériques.
       </div>
     </div>
+    <div style="margin-left:10px;margin-top:10px;">
+      <div><span class="lang-label">EN: </span><textarea v-model="post.purpose.en" style="vertical-align: top;" placeholder="Indicate the purpose of the processing here in English..."></textarea></div> 
+    
+      <div><span class="lang-label">FR: </span><textarea v-model="post.purpose.fr" style="vertical-align: top;" placeholder="Indiquez ici l'objectif du traitement en français..."></textarea></div> 
+    </div>
+   
       <h2>{{$t('keywords')}}</h2>
        <em>
         <template v-if="locale === 'fr'">Il est important de compléter au mieux les mots-clés. Ils sont utilisés pour l'indexation des fiches de métadonnées et favorisent la visibilité de vos données.<br />
@@ -213,12 +216,13 @@
 <script>
 // import GdmKeywords from './subcomponents/gdm-keywords.vue'
 import FormaterreKeywords from 'formaterre-keywords-vjs/src/FormaterreKeywords.vue'
-import {FormaterTemporalSearch} from 'formater-commons-components-vjs'
+// import {FormaterTemporalSearch} from 'formater-commons-components-vjs'
+import TemporalSearch from './subcomponents/temporal-search.vue';
 export default {
   name: 'GdmPublish',
   components: {
     FormaterreKeywords,
-    FormaterTemporalSearch
+    TemporalSearch
   },
   props: {
     back: {
@@ -248,16 +252,6 @@ export default {
         return 'fr'
       } else {
         return 'en'
-      }
-    },
-    temporal () {
-      if (!this.process) {
-        return '??'
-      }
-      if (this.post.temporal.start || this.post.temporal.end) {
-        return this.temporal2str(this.post.temporal.start, this.post.temporal.end)
-      } else {
-        return this.temporal2str(this.process.feature.properties.temporalExtent[0], this.process.feature.properties.temporalExtent[1])
       }
     },
     title () {
@@ -295,6 +289,7 @@ export default {
       //   fr: '',
       //   en: ''
       // },
+      temporal: null,
       listed: ['external.discipline.formater-discipline'],
       recommanded: ['external.theme.formater-foi-gn'],
       excluded: ['external.dataCentre.formater-distributor', 'external.theme.gemet', 'external.theme.httpinspireeceuropaeutheme-theme', 'external.place.regions'],
@@ -323,21 +318,16 @@ export default {
   },
   methods: {
     dateChange (event) {
-      if (event.name === 'from') {
-        if (event.value !== 'Invalid date') {
-          this.post.temporal.start = event.value
-        } else {
-          this.post.temporal.start = null
-        }
+       
+      if (!this.process) {
+        this.temporal = '??'
       }
-      if (event.name === 'to') {
-        if (event.value !== 'Invalid date') {
-          this.post.temporal.end = event.value
-        } else {
-          this.post.temporal.end = null
-        }
+      console.log('calcul temporal')
+      if (this.post.temporal.start || this.post.temporal.end) {
+        this.temporal = this.temporal2str(this.post.temporal.start, this.post.temporal.end)
+      } else {
+        this.temporal = this.temporal2str(this.process.feature.properties.temporalExtent[0], this.process.feature.properties.temporalExtent[1])
       }
-
     },
     extractDate (str) {
       if (!str) {
@@ -420,6 +410,7 @@ export default {
         return
        }
        this.process = json
+       this.dateChange()
        if (!json.result) {
          this.errorProcess = 'Aucun résultat à publier pour ce job'
          return

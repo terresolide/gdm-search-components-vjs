@@ -20,6 +20,7 @@
     "build": "cross-env NODE_ENV=production webpack --progress"
   },
   "dependencies": {
+    "date-fns": "^4.4.0",
     "formater-commons-components-vjs": "github:terresolide/formater-commons-components-vjs",
     "formaterre-keywords-vjs": "github:terresolide/formaterre-keywords-vjs#vue2",
     "gdm-tio-vjs": "github:terresolide/gdm-tio-vjs",
@@ -30,7 +31,8 @@
     "vue": "^2.6.14",
     "vue-custom-element": "^3.2.14",
     "vue-i18n": "^8.22.4",
-    "vue-resource": "^1.5.1"
+    "vue-resource": "^1.5.1",
+    "vue2-datepicker": "^3.11.1"
   },
   "devDependencies": {
     "@babel/core": "^7.12.10",
