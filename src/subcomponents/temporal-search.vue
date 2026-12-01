@@ -2,33 +2,32 @@
     {
         "fr": {
             "from": "Du",
-            "inconsistent_date":"",
+            "inconsistent_date":"La date finale doit être strictement supérieure à la date initiale!",
             "to": "Au"
         }, 
         "en": {
             "from": "From",
-            "inconsistent_date": "",
+            "inconsistent_date": "The final date must be strictly greater than the initial date!",
             "to": "To"
         }
     }
 </i18n>
 <template>
  <div class="temporal-container">
-    {{value}}
     <div>
         <label :style="{color:color}">{{$t('from')}} </label>
-        <span class="datepicker-container" :class="{error: error}" :style="{backgroundColor:color}" >
+        <span class="datepicker-container" :class="{error: error}"  >
             <Datepicker v-model="frome" :locale="locale" :lower-limit="lowerLimit" :upper-limit="upperLimit"
-            :disable-time="true" inputFormat="yyyy-mm-dd"
-            :clearable="true" :typeable="true" @input="startChange"/>
+            :disable-time="true" :format="format" 
+            :clearable="true" :typeable="true" @input="startChange"/> ({{ format.toLowerCase()}})
         </span>
     </div>
     <div>
         <label :style="{color:color}">{{$t('to')}} </label>
-        <span class="datepicker-container" :class="{error: error}"  :style="{backgroundColor:color}">
+        <span class="datepicker-container" :class="{error: error}">
             <Datepicker v-model="to" :locale="locale" :lower-limit="lowerLimit" :upper-limit="upperLimit"
-            :disable-time="true" inputFormat="dd/MM/yyyy"
-            :clearable="true" :typeable="true"  @input="endChange"/>
+            :disable-time="true" :format="format"
+            :clearable="true" :typeable="true"  @input="endChange"/> ({{ format.toLocaleLowerCase()}})
         </span>
     </div>
     <div v-if="error" class="error">{{ $t('inconsistent_date')}}</div>
@@ -56,6 +55,10 @@ import 'vue2-datepicker/index.css'
       color: {
           type: String,
           default: '#ffff00'
+      },
+      format: {
+          type: String,
+          default: 'MM/DD/YYYY'
       },
       dayMin: {
           type: String,
@@ -115,7 +118,7 @@ import 'vue2-datepicker/index.css'
             this.dateChange('end')
         },
         dateChange(key) {
-            if (this.start && this.end && this.start >= this.end) {
+            if (this.value.start && this.value.end && this.value.start >= this.value.end) {
                 this.error = true
                 return 
             }
@@ -168,7 +171,7 @@ label:first-letter {
 }
 span.datepicker-container {
     display:inline-block;
-     min-width:202px;
+     min-width:270px;
 }
 
 span.datepicker-container.error {

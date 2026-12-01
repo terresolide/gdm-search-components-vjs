@@ -101,8 +101,7 @@
           <div style="margin: 0 10px 0 0px;">For a volcanic crisis <ul style="margin-top:0;"><li>From: 2025-08-01</li><li>To: 2025-10-25</li></ul></div>
         </div>
         </template>
-      <div style="margin-left:30px;;max-width:300px;">
-        {{ post.temporal }}
+      <div style="margin-left:30px;;max-width:500px;">
           <temporal-search :lang="locale" color="#8B0000" v-model="post.temporal"
         :format="format" daymin="2015-01-01" @input="dateChange"></temporal-search></div>
       </div>
@@ -285,10 +284,6 @@ export default {
       requestPublish: false,
       taskId: null,
       count: 0,
-      // temporal: {
-      //   fr: '',
-      //   en: ''
-      // },
       temporal: null,
       listed: ['external.discipline.formater-discipline'],
       recommanded: ['external.theme.formater-foi-gn'],
@@ -322,7 +317,6 @@ export default {
       if (!this.process) {
         this.temporal = '??'
       }
-      console.log('calcul temporal')
       if (this.post.temporal.start || this.post.temporal.end) {
         this.temporal = this.temporal2str(this.post.temporal.start, this.post.temporal.end)
       } else {
