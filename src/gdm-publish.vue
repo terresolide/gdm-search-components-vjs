@@ -12,7 +12,7 @@
       "publish": "Demander la publication",
       "purpose": "Objectif",
       "save": "Sauvegarder",
-      "temp_information": "Pour information, l'étendue temporelle des images traitées est du {start} au {end}.",
+      "temp_information": "Pour information, l'étendue temporelle des images de ce run est du {start} au {end}.",
       "unauthorized": "Vous n'êtes pas autorisé à consulter ou éditer ces informations"
     },
     "en": {
@@ -42,7 +42,7 @@
    </template>
    <div v-if="error" style="font-size:2em;color:darkred;margin-bottom:10px;">{{ error }}</div>
    <div v-if="requestPublish" style="font-size:1.3em;color:darkred;padding:10px;border:1px solid darkred;margin-bottom:10px;">
-      <template v-if="locale === 'fr'">Une demande de publication a été déposée: son status est {{ requestPublish }}</template>
+      <template v-if="locale === 'fr'">Une demande de publication a été déposée: son statut est {{ requestPublish }}</template>
       <template v-else>A publication request has been submitted: its status is {{ requestPublish }}</template>
    </div>
    <div v-else-if="back" style="font-size:1.3em;color:darkred;padding:10px;border:1px solid darkred;margin-bottom:10px;">Aucune demande n'a été réalisée pour ce job!!
@@ -91,14 +91,14 @@
         {{$t('event_date_label')}}
         <template v-if="lang === 'fr'">
         <div style="display:flex;font-style:italic;">
-          <div style="margin: 0 10px 0 0;">Par exemple, pour un séisme <ul style="margin-top:0;"><li>De: 2026-11-26</li><li>Au: 2026-11-26</li></ul></div>
-          <div style="margin: 0 10px 0 0px;">Pour une crise volcanique <ul style="margin-top:0;"><li>De: 2025-08-01</li><li>Au: 2025-10-25</li></ul></div>
+          <div style="margin: 0 10px 0 0;">Par exemple, pour un séisme <ul style="margin-top:0;"><li>Du: 26/11/2026</li><li>Au: 26/11/2026</li></ul></div>
+          <div style="margin: 0 10px 0 0px;">Pour une crise volcanique <ul style="margin-top:0;"><li>De: 01/08/2025</li><li>Au: 25/10/2025</li></ul></div>
         </div>
         </template>
         <template v-else>
           <div style="display:flex;font-style:italic;">
-          <div style="margin: 0 10px 0 0;">For example, in the case of an earthquake <ul style="margin-top:0;"><li>From: 2026-11-26</li><li>To: 2026-11-26</li></ul></div>
-          <div style="margin: 0 10px 0 0px;">For a volcanic crisis <ul style="margin-top:0;"><li>From: 2025-08-01</li><li>To: 2025-10-25</li></ul></div>
+          <div style="margin: 0 10px 0 0;">For example, in the case of an earthquake <ul style="margin-top:0;"><li>From: 11/26/2026</li><li>To: 11/26/2026</li></ul></div>
+          <div style="margin: 0 10px 0 0px;">For a volcanic crisis <ul style="margin-top:0;"><li>From: 08/01/2025</li><li>To: 10/25/2025</li></ul></div>
         </div>
         </template>
       <div style="margin-left:30px;;max-width:500px;">
