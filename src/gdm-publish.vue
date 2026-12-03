@@ -108,7 +108,7 @@
      <template v-else>
      <div style="margin-left:10px;">
          <div style="margin:15px 0;">
-         <input type="text" v-model="post.foi" list="list-foi" placeholder="Processus" required/><datalist id="list-foi">
+         <input type="text" v-model="post.foi" list="list-foi" placeholder="Processus" required /><datalist id="list-foi">
             <option value="Eruption"></option>
             <option value="Earthquake"></option>
             <option value="Landslide"></option>
@@ -117,7 +117,7 @@
             <option value="Target"></option>
             <option value="Fire"></option>
             <option value="Flooding"></option>
-         </datalist>_<template v-if="post.foi === 'Target'"><select model="post.location">
+         </datalist>_<template v-if="post.foi === 'Target'"><select v-model="post.location" placeholder="ISDeform target">
             <option value="Harmaliere">Harmaliere</option>
             <option value="La-Clapiere">La-Clapiere</option>
             <option value="La-Valette">La-Valette</option>
@@ -126,7 +126,7 @@
             <option value="Merapi">Merapi</option>
             <option value="France-metropolitaine">France-metropolitaine</option>
          </select></template>
-         <template v-else><input type="text" v-model="post.location" required placeholder="location" /></template>_{{ temporal }}<template v-if="hasSerie">_ts</template>
+         <template v-else><input type="text" v-model="post.location" required placeholder="location" @input="$event.preventDefault()" /></template>_{{post.temporal.str}}<template v-if="hasSerie">_ts</template>
          </div>
      </div>
      <div style="margin-left:10px;">{{ $t('generated_title') }}: <b>{{ title }}</b></div>
@@ -283,13 +283,16 @@ export default {
       }
     },
     title () {
+      console.log(this.process)
+      console.log(this.post.foi)
+      console.log(this.post.location)
       if (!this.process || !this.post.foi || !this.post.location) {
         return null
       }
       if (this.back) {
         return this.post.title
       }
-      var title =  this.post.foi + '_' + this.post.location + '_' + this.temporal + (this.hasSerie ? '_ts' : '')
+      var title =  this.post.foi + '_' + this.post.location + '_' + this.post.temporal.str + (this.hasSerie ? '_ts' : '')
       this.post.title = title
       return title
     }
@@ -320,7 +323,7 @@ export default {
       fixed: ['external.process.formaterre-process-gn','external.platform.formater-platform-gn', 'external.product.formaterre-product-gn'],
       post: {
         short: {fr: '', en: ''},
-        temporal: {start: null, end: null},
+        temporal: {start: null, end: null, str:null},
         foi: '',
         message: '',
         title: '',
@@ -344,12 +347,12 @@ export default {
     dateChange (event) {
        
       if (!this.process) {
-        this.temporal = '??'
+        this.post.temporal.str = '??'
       }
       if (this.post.temporal.start || this.post.temporal.end) {
-        this.temporal = this.temporal2str(this.post.temporal.start, this.post.temporal.end)
+        this.post.temporal.str = this.temporal2str(this.post.temporal.start, this.post.temporal.end)
       } else {
-        this.temporal = this.temporal2str(this.process.feature.properties.temporalExtent[0], this.process.feature.properties.temporalExtent[1])
+        this.post.temporal.str = this.temporal2str(this.process.feature.properties.temporalExtent[0], this.process.feature.properties.temporalExtent[1])
       }
     },
     extractDate (str) {
@@ -434,7 +437,6 @@ export default {
         return
        }
        this.process = json
-       this.dateChange()
        if (!json.result) {
          this.errorProcess = 'Aucun résultat à publier pour ce job'
          return
@@ -660,6 +662,7 @@ export default {
        } 
        console.log(keywords)
        this.post.keywords = keywords
+       this.dateChange()
     },
     getProcess() {
       fetch(this.api + '/process/' + this.processId, {credentials: 'include'})
