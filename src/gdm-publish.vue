@@ -36,7 +36,6 @@
 </i18n>
 <template>
   <div><div v-if="process" class="gdm-publish">
-    {{ post.keywords.thesaurus }}
   <div v-if="saving" class="gdm-processing fa fa-spinner fa-spin fa-3x fa-fw running" ></div>
   <template v-if="back"><h1>Métadonnées pour le job N° {{ processId }} &laquo;{{this.post.short.fr }}&raquo;</h1></template>
   <template v-else>
