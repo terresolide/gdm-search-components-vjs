@@ -5,7 +5,7 @@ var buildVersion = PACKAGE.version;
 var buildName = PACKAGE.name;
 var {CleanWebpackPlugin} = require('clean-webpack-plugin');
 var prodUrl = PACKAGE.production.url + '/' + buildName + '@' + buildVersion +  '/dist/' ;
-const VueLoaderPlugin = require('vue-loader/lib/plugin')
+const {VueLoaderPlugin} = require('vue-loader')
 function resolve (dir) {
   return path.join(__dirname, '..', dir)
 }
@@ -20,7 +20,11 @@ module.exports = {
     path: path.resolve(__dirname, './dist'),
     publicPath: '/dist/',
     filename: buildName + '.js'
-  },
+  }, 
+  // ... votre configuration existante
+  ignoreWarnings: [
+    /export 'default' \(imported as 'style\d+'\) was not found/
+  ],
   module: {
     rules: [
       {
@@ -40,7 +44,12 @@ module.exports = {
       },
       {
         test: /\.css$/,
-        use: [ 'vue-style-loader','css-loader' ]
+          use: [ 'vue-style-loader', {
+            loader: 'css-loader',
+            options: {
+              esModule: false
+            }
+          }]
       },
       {
         test: /\.js$/,
@@ -50,23 +59,39 @@ module.exports = {
      
        {
         test: /\.(woff(2)?|ttf|eot|svg)(\?v=\d+\.\d+\.\d+)?$/,
-        use: [{
-          loader: 'url-loader' /*,
-          options: {
-            limit: 10000,
-            name: 'assets/fonts/[name].[hash:7].[ext]'
-          }*/
-        }]
+          type: 'asset/resource',
+          generator: {
+            filename: 'assets/fonts/[name].[hash:7][ext]'
+          }
+        // use: [{
+        //   loader: 'url-loader' /*,
+        //   options: {
+        //     limit: 10000,
+        //     name: 'assets/fonts/[name].[hash:7].[ext]'
+        //   }*/
+        // }]
       },
-      {
+       {
         test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,
-        loader: 'url-loader',
-        options: {
-          limit: 10000,
-          name: 'assets/images/[name].[hash:7].[ext]',
-          esModule: false
+        type: 'asset',
+        parser: {
+          dataUrlCondition: {
+            maxSize: 10000 // Équivalent à limit: 10000
+          }
+        },
+        generator: {
+          filename: 'assets/images/[name].[hash:7][ext]'
         }
       }
+      // {
+      //   test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,
+      //   loader: 'url-loader',
+      //   options: {
+      //     limit: 10000,
+      //     name: 'assets/images/[name].[hash:7].[ext]',
+      //     esModule: false
+      //   }
+      // }
     ]
   },
   plugins: [

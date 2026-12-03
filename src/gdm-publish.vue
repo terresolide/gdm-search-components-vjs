@@ -13,6 +13,7 @@
       "purpose": "Objectif",
       "save": "Sauvegarder",
       "temp_information": "Pour information, l'étendue temporelle des images de ce run est du {start} au {end}.",
+      "to_finish": "Pour finir",
       "unauthorized": "Vous n'êtes pas autorisé à consulter ou éditer ces informations"
     },
     "en": {
@@ -28,12 +29,14 @@
       "purpose": "Purpose",
       "save": "Save",
       "temp_information": "For information, the time span of the processed images is from {start} to {end}.",
+      "to_finish": "To finish",
       "unauthorized": "You are not authorized to view or edit this information."
     }
   }
 </i18n>
 <template>
   <div><div v-if="process" class="gdm-publish">
+    {{ post.keywords.thesaurus }}
   <div v-if="saving" class="gdm-processing fa fa-spinner fa-spin fa-3x fa-fw running" ></div>
   <template v-if="back"><h1>Métadonnées pour le job N° {{ processId }} &laquo;{{this.post.short.fr }}&raquo;</h1></template>
   <template v-else>
@@ -65,27 +68,8 @@
       </em>
    </template>
   
-    <form style="border:1px solid darkgrey;padding:10px;box-shadow: 0 1px 5px rgba(0,0,0,.65);" @submit="save">
-     <div style="text-align:right;">
-      <button class="btn btn-publish" @click="save" :disabled="saved || saving || (!back && requestPublish)" >{{$t('save')}}</button>
-      <button v-if="back" class="btn btn-publish"  @click="validate" :disabled="!requestPublish || requestPublish !== 'WAITING' || saving" 
-      title="Envoyer un courrier pour déplacer le répertoire!">
-        Valider
-      </button>
-      <button v-else class="btn btn-publish" @click="publish" :disabled="requestPublish || !process || !process.metadata || saving" >
-        {{$t('publish')}}
-      </button>
-     </div>
-     <div>
-     <template v-if="back">
-      <div><label>Message de l'utilisateur {{ process.email }}</label></div>
-      <div class="user-message">{{ post.message }}</div>
-     </template>
-     <template v-else>
-      <div><label>{{ $t('message_to_moderator') }}</label></div>
-     <textarea v-model="post.message"></textarea>
-     </template>
-     </div>
+    <form style="border:1px solid darkgrey;padding:10px;box-shadow: 0 1px 5px rgba(0,0,0,.65);" :disabled="disabled" @submit="save">
+    
      <h2>{{ $t('event_date') }}</h2>
      <div style="margin-left:10px;">
         {{$t('event_date_label')}}
@@ -206,6 +190,49 @@
         <ul v-for="provider in post.providers" style="margin-left:10px;">
           <a :href="provider.url" target="_blank">{{ provider.name }}</a> ({{ provider.roles.join(', ') }})
         </ul>
+     
+   
+      <h2>{{$t('to_finish')}}</h2>
+      <div>
+        <template v-if="back">
+            <div><label>Message de l'utilisateur {{ process.email }}</label></div>
+            <div class="user-message">{{ post.message }}</div>
+        </template>
+        <template v-else>
+            <div><label>{{ $t('message_to_moderator') }}</label></div>
+            <textarea v-model="post.message"></textarea>
+        </template>
+      </div>
+      <div style="margin-top:5px;">
+        <template v-if="!back && requestPublish">
+          <div style="font-size:1.1rem;color:darkgreen;">
+            <template v-if="locale === 'fr'">
+              Votre demande a déjà été enregistrée.
+            </template>
+            <template v-else>
+              Your request has already been recorded.
+            </template>
+          </div>
+        </template>
+        <template v-else>
+          <template v-if="locale === 'fr'">
+          Vous pouvez simplement "Sauvegarder" et revenir plus tard. Attention, toutefois, les résultats seront effacés le <span v-if="process && process.datePurge">{{ str2date(process.datePurge)}}</span> et toute demande de publication sera impossible!
+          </template>
+          <template v-else>
+          You can simply "Save" and return later. Please note, however, that the results will be deleted on <span v-if="process && process.datePurge">{{ str2date(process.datePurge)}}</span>, and it will no longer be possible to submit a publication request!
+          </template>
+        </template>
+      </div>
+      <div style="margin-top:20px;text-align:right;max-width:750px;">
+        <button class="btn btn-publish" @click="save" :disabled="saved || saving || (!back && requestPublish)" >{{$t('save')}}</button>
+        <button v-if="back" class="btn btn-publish"  @click="validate" :disabled="!requestPublish || requestPublish !== 'WAITING' || saving" 
+        title="Envoyer un courrier pour déplacer le répertoire!">
+          Valider
+        </button>
+        <button v-else class="btn btn-publish" @click="publish" :disabled="requestPublish || !process || !process.metadata || saving" >
+          {{$t('publish')}}
+        </button>
+     </div>
     </form>
   </div>
   <div v-else style="color:darkred;">{{ $t('unauthorized') }}</div>
@@ -246,6 +273,9 @@ export default {
     }
   },
   computed: {
+    disabled () {
+      return !this.back && this.requestPublish
+    },
     locale () {
       if (this.lang === 'fr') {
         return 'fr'
@@ -400,6 +430,7 @@ export default {
       ).catch(err => { console.log(err)})
     },
     treatmentProcess(json) {
+       console.log(json)
        if (json.error) {
         return
        }
@@ -425,13 +456,13 @@ export default {
        }
        var discipline = {
           vocab:'external.discipline.formater-discipline',
+          scheme: 'https://service.poleterresolide.fr/voc/science_field',
           url: 'https://service.poleterresolide.fr/voc/science_field/D120000',
           title: 'Ground deformation',
           values: {fr: 'Déformation du sol', en: 'Ground deformation'},
           fixed: true
        }
-      
-       
+
        this.resultDir = json.result.dir
        if (json.result['series']) {
          this.hasSerie = true
@@ -482,7 +513,7 @@ export default {
           }
          }
          var truc = ['network', 'process', 'instrument', 'ron', 'polarisation', 'local.theme.formaterre_provider',
-         'provider', 'theme', 'local.theme.ron', 'local.theme.polarisation', 'local.theme.formaterre_themes' ]
+         'provider', 'theme', 'local.theme.ron', 'local.theme.polarisation', 'local.theme.formaterre_themes' , 'external.theme.InfraRecherche']
          for (var th in truc) {
             delete keywords.thesaurus[truc[th]]
          } 
@@ -540,6 +571,7 @@ export default {
       
          var keywords = {
            thesaurus: {
+             'external.discipline.formater-discipline': [discipline],
              'external.platform.formater-platform-gn': [
               {
                 vocab: 'external.platform.formater-platform-gn',
@@ -627,6 +659,7 @@ export default {
        if (!keywords.free) {
          keywords.free = {}
        } 
+       console.log(keywords)
        this.post.keywords = keywords
     },
     getProcess() {
@@ -679,6 +712,7 @@ export default {
     save () {
       this.saving = true
       this.post.title = this.title
+      console.log(this.post)
       fetch(this.api + '/process/' + this.processId + '/catalog',
         {
           method: 'post',

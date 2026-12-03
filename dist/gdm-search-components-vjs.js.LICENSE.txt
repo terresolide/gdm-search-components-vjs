@@ -10,6 +10,12 @@
  * Released under the MIT License.
  */
 
+/*!
+ * vue-resource v1.5.3
+ * https://github.com/pagekit/vue-resource
+ * Released under the MIT License.
+ */
+
 /**
   * vue-custom-element v3.3.0
   * (c) 2021 Karol Fabjańczuk
